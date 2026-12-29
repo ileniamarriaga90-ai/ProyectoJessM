@@ -151,6 +151,30 @@
   .pm-bar summary{ padding:1.1rem 1.1rem; }
   .pm-bar-body{ padding:1.2rem 1.1rem 1.5rem; }
 }
+.membership-choice-group legend,
+.membership-nested-fieldset legend{ color:#ddd; font-weight:600; }
+.membership-choice{ display:flex; align-items:flex-start; gap:10px; color:#ccc; cursor:pointer; font-weight:400; line-height:1.5; }
+.membership-choice input{ flex:0 0 18px; width:18px; height:18px; margin:.15rem 0 0; accent-color:#d4af37; }
+.membership-conditional[hidden]{ display:none; }
+.membership-conditional:not([hidden]){ margin:20px 0 0; padding:20px 0 0; border:0; border-top:1px solid #444; }
+.membership-conditional > legend,
+.membership-form-legend{ padding:0; margin-bottom:16px; color:#d4af37; font-weight:600; }
+.membership-nested-fieldset{ margin:22px 0 0; padding:16px; border:1px solid #444; border-radius:6px; }
+.membership-form-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.membership-field{ min-width:0; margin:0 0 16px; }
+.membership-field-full{ grid-column:1 / -1; }
+.membership-field label{ display:block; margin-bottom:7px; color:#ddd; font-weight:500; }
+.membership-field input{ width:100%; min-height:46px; padding:11px 12px; background:#222; border:1px solid #444; border-radius:6px; color:#fff; font:inherit; }
+.membership-field input:focus{ border-color:#d4af37; outline:2px solid rgba(212,175,55,.35); outline-offset:1px; }
+.membership-inline-options{ display:flex; flex-wrap:wrap; gap:16px 24px; }
+.membership-monthly-amounts{ margin-bottom:12px; }
+.membership-confirmation{ margin-top:18px; }
+@media (max-width:560px){
+  .membership-form-grid{ grid-template-columns:1fr; gap:0; }
+  .membership-field-full{ grid-column:auto; }
+  .membership-monthly-amounts{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #membership-form-section .partner-give-card{ padding:28px 20px !important; }
+}
 @media (prefers-reduced-motion:reduce){
   .pm-bar-body, .pm-more-body{ animation:none; }
   .pm-card, .pm-mosaic img{ transition:none; }
@@ -451,10 +475,8 @@ Your prayers and generosity help carry the Gospel across borders, strengthen peo
     </div>
 
     <!-- FORMULARIO CONECTADO A WEB3FORMS -->
-    <form id="membershipForm" action="https://api.web3forms.com/submit" method="POST">
+    <form id="membershipForm" action="/.netlify/functions/partner-submit" method="POST">
       
-      <!-- Tu llave de Web3Forms -->
-      <input type="hidden" name="access_key" value="33609a4e-ef2a-452f-8808-2d4b0bb93799">
       <input type="hidden" name="subject" value="New Partner Membership Submission - WMW International">
       <input type="hidden" name="from_name" value="WMW Membership Form">
 
@@ -462,49 +484,169 @@ Your prayers and generosity help carry the Gospel across borders, strengthen peo
       <input type="checkbox" name="botcheck" class="hidden" style="display:none;">
 
       <div class="membership-form-box" style="margin-bottom: 20px; text-align: left;">
-        
-        <!-- Nombre -->
-        <div class="form-group" style="margin-bottom: 20px;">
-          <label for="partnerName" style="display: block; margin-bottom: 8px; font-weight: 600; color: #ddd;">Your Name: *</label>
-          <input type="text" id="partnerName" name="name" required maxlength="80" autocomplete="name" placeholder="Enter your full name" style="width: 100%; padding: 12px; background: #222; border: 1px solid #444; color: #fff; border-radius: 6px; box-sizing: border-box;">
-        </div>
-
-        <!-- Email -->
-        <div class="form-group" style="margin-bottom: 20px;">
-          <label for="partnerEmail" style="display: block; margin-bottom: 8px; font-weight: 600; color: #ddd;">Email Address: *</label>
-          <input type="email" id="partnerEmail" name="email" required autocomplete="email" placeholder="Enter your email" style="width: 100%; padding: 12px; background: #222; border: 1px solid #444; color: #fff; border-radius: 6px; box-sizing: border-box;">
-        </div>
-
-        <!-- Teléfono -->
-        <div class="form-group" style="margin-bottom: 20px;">
-          <label for="partnerPhone" style="display: block; margin-bottom: 8px; font-weight: 600; color: #ddd;">Phone Number:</label>
-          <input type="tel" id="partnerPhone" name="phone" maxlength="30" autocomplete="tel" placeholder="Enter your phone number" style="width: 100%; padding: 12px; background: #222; border: 1px solid #444; color: #fff; border-radius: 6px; box-sizing: border-box;">
-        </div>
-
-        <!-- Casillas de verificación -->
-        <div class="form-group" style="margin-top: 25px;">
-          <label style="display: block; margin-bottom: 12px; font-weight: 600; color: #ddd;">
-            I'm partnering with Revival Makers through (check all that apply):
-          </label>
+        <fieldset class="membership-choice-group" style="margin: 0 0 24px; padding: 0; border: 0;">
+          <legend style="margin-bottom: 12px; font-weight: 600; color: #ddd;">
+            Partner with WMW International and Dr. Jessica Marquez (select all that apply):
+          </legend>
           <div style="display: flex; flex-direction: column; gap: 12px;">
-            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: normal; color: #ccc;">
-              <input type="checkbox" name="partnership_type[]" value="Prayers for the ministry" style="width: 18px; height: 18px; accent-color: #d4af37;">
-              Prayers for the ministry
+            <label class="membership-choice">
+              <input type="checkbox" name="partnership_type[]" value="Prayers for the ministry" data-partnership="prayer">
+              Partner with us through prayers.
             </label>
-            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: normal; color: #ccc;">
-              <input type="checkbox" name="partnership_type[]" value="Weekly giving" style="width: 18px; height: 18px; accent-color: #d4af37;">
-              Weekly giving
+            <label class="membership-choice">
+              <input type="checkbox" name="partnership_type[]" value="Weekly giving" data-partnership="weekly">
+              Weekly Giving
             </label>
-            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: normal; color: #ccc;">
-              <input type="checkbox" name="partnership_type[]" value="Monthly giving" style="width: 18px; height: 18px; accent-color: #d4af37;">
-              Monthly giving
+            <label class="membership-choice">
+              <input type="checkbox" name="partnership_type[]" value="Monthly giving" data-partnership="monthly">
+              Monthly Giving
             </label>
-            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: normal; color: #ccc;">
-              <input type="checkbox" name="partnership_type[]" value="A one time gift for now" style="width: 18px; height: 18px; accent-color: #d4af37;">
-              A one time gift for now
+            <label class="membership-choice">
+              <input type="checkbox" name="partnership_type[]" value="A one time gift for now" data-partnership="one-time">
+              A One-Time Gift for Now
             </label>
           </div>
-        </div>
+        </fieldset>
+
+        <fieldset class="membership-conditional" data-partner-section="personal" hidden disabled>
+          <legend class="membership-form-legend">Personal Information</legend>
+          <div class="membership-form-grid">
+            <div class="membership-field">
+              <label for="partnerFullName">Full Name *</label>
+              <input type="text" id="partnerFullName" name="name" required maxlength="120" autocomplete="name" placeholder="Enter your full name">
+            </div>
+            <div class="membership-field">
+              <label for="partnerMailingAddress">Mailing Address *</label>
+              <input type="text" id="partnerMailingAddress" name="mailing_address" required maxlength="180" autocomplete="street-address">
+            </div>
+            <div class="membership-field">
+              <label for="partnerCity">City *</label>
+              <input type="text" id="partnerCity" name="city" required maxlength="100" autocomplete="address-level2">
+            </div>
+            <div class="membership-field">
+              <label for="partnerState">State / Province *</label>
+              <input type="text" id="partnerState" name="state_province" required maxlength="100" autocomplete="address-level1">
+            </div>
+            <div class="membership-field">
+              <label for="partnerPostalCode">Postal Code *</label>
+              <input type="text" id="partnerPostalCode" name="postal_code" required maxlength="20" autocomplete="postal-code">
+            </div>
+            <div class="membership-field">
+              <label for="partnerPhone">Phone *</label>
+              <input type="tel" id="partnerPhone" name="phone" required maxlength="30" autocomplete="tel">
+            </div>
+            <div class="membership-field membership-field-full">
+              <label for="partnerEmail">Email *</label>
+              <input type="email" id="partnerEmail" name="email" required maxlength="254" autocomplete="email">
+            </div>
+          </div>
+
+          <fieldset class="membership-nested-fieldset">
+            <legend>Who is making this commitment? *</legend>
+            <div class="membership-inline-options">
+              <label class="membership-choice">
+                <input type="radio" name="partner_type" value="Individual" required data-partner-type="individual">
+                Individual
+              </label>
+              <label class="membership-choice">
+                <input type="radio" name="partner_type" value="Church or organization" data-partner-type="organization">
+                Church or organization
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="membership-nested-fieldset membership-conditional" data-partner-section="organization" hidden disabled>
+            <legend>Church / Organization Information</legend>
+            <div class="membership-form-grid">
+              <div class="membership-field">
+                <label for="partnerOrganization">Church / Organization Name *</label>
+                <input type="text" id="partnerOrganization" name="organization_name" required maxlength="150">
+              </div>
+              <div class="membership-field">
+                <label for="partnerPastor">Responsible Pastor's Name *</label>
+                <input type="text" id="partnerPastor" name="pastor_name" required maxlength="120">
+              </div>
+            </div>
+          </fieldset>
+        </fieldset>
+
+        <fieldset class="membership-conditional" data-partner-section="weekly" hidden disabled>
+          <legend class="membership-form-legend">Weekly Giving</legend>
+          <div class="membership-field">
+            <label for="weeklyAmount">Weekly Contribution Amount (USD) *</label>
+            <input type="number" id="weeklyAmount" name="weekly_amount" min="1" max="100000" step="0.01" inputmode="decimal" required>
+          </div>
+        </fieldset>
+
+        <fieldset class="membership-conditional" data-partner-section="monthly" hidden disabled>
+          <legend class="membership-form-legend">Monthly Giving</legend>
+          <fieldset class="membership-nested-fieldset membership-conditional" data-partner-section="monthly-standard" hidden disabled>
+            <legend>Monthly Commitment Amount</legend>
+            <div class="membership-form-grid membership-monthly-amounts">
+              <label class="membership-choice"><input type="radio" name="monthly_amount_choice" value="$50" required> $50</label>
+              <label class="membership-choice"><input type="radio" name="monthly_amount_choice" value="$75"> $75</label>
+              <label class="membership-choice"><input type="radio" name="monthly_amount_choice" value="$100"> $100</label>
+              <label class="membership-choice"><input type="radio" name="monthly_amount_choice" value="$200"> $200</label>
+              <label class="membership-choice"><input type="radio" name="monthly_amount_choice" value="Other Amount" data-other-amount-choice> Other Amount</label>
+            </div>
+            <fieldset class="membership-nested-fieldset membership-conditional membership-other-amount" data-partner-section="monthly-other" hidden disabled>
+              <legend>Other Amount</legend>
+              <div class="membership-field">
+                <label for="monthlyOtherAmount">Custom Monthly Amount (USD) *</label>
+                <input type="number" id="monthlyOtherAmount" name="monthly_custom_amount" min="1" max="100000" step="0.01" inputmode="decimal" required>
+              </div>
+            </fieldset>
+            <div class="membership-field">
+              <label for="monthlyEffectiveDate">Effective Date *</label>
+              <input type="date" id="monthlyEffectiveDate" name="monthly_effective_date" required>
+            </div>
+          </fieldset>
+
+          <fieldset class="membership-nested-fieldset">
+            <legend>Do you currently have a monthly pledge you would like to increase? *</legend>
+            <div class="membership-inline-options">
+              <label class="membership-choice"><input type="radio" name="increase_monthly_pledge" value="Yes" required data-increase-pledge="yes"> Yes</label>
+              <label class="membership-choice"><input type="radio" name="increase_monthly_pledge" value="No" data-increase-pledge="no"> No</label>
+            </div>
+          </fieldset>
+          <fieldset class="membership-nested-fieldset membership-conditional" data-partner-section="increase" hidden disabled>
+            <legend>Increase Existing Monthly Pledge</legend>
+            <div class="membership-form-grid">
+              <div class="membership-field">
+                <label for="currentMonthlyPledge">Current Monthly Pledge Amount (USD) *</label>
+                <input type="number" id="currentMonthlyPledge" name="current_monthly_pledge" min="1" max="100000" step="0.01" inputmode="decimal" required>
+              </div>
+              <div class="membership-field">
+                <label for="newMonthlyPledge">New Monthly Pledge Amount (USD) *</label>
+                <input type="number" id="newMonthlyPledge" name="new_monthly_pledge" min="1" max="100000" step="0.01" inputmode="decimal" required>
+              </div>
+              <div class="membership-field membership-field-full">
+                <label for="pledgeIncreaseEffectiveDate">Effective Date for New Amount *</label>
+                <input type="date" id="pledgeIncreaseEffectiveDate" name="pledge_increase_effective_date" required>
+              </div>
+            </div>
+          </fieldset>
+        </fieldset>
+
+        <fieldset class="membership-conditional" data-partner-section="one-time" hidden disabled>
+          <legend class="membership-form-legend">One-Time Gift</legend>
+          <div class="membership-field">
+            <label for="oneTimeAmount">One-Time Gift Amount (USD) *</label>
+            <input type="number" id="oneTimeAmount" name="one_time_amount" min="1" max="100000" step="0.01" inputmode="decimal" required>
+          </div>
+        </fieldset>
+
+        <fieldset class="membership-conditional" data-partner-section="confirmation" hidden disabled>
+          <legend class="membership-form-legend">Signature and Confirmation</legend>
+          <div class="membership-field">
+            <label for="partnerSignature">Electronic Signature / Individual Signer's Full Name *</label>
+            <input type="text" id="partnerSignature" name="electronic_signature" required maxlength="120" autocomplete="name">
+          </div>
+          <label class="membership-choice membership-confirmation">
+            <input type="checkbox" name="pledge_continuation_confirmation" value="Confirmed" required>
+            This pledge of support will continue until I/we notify WMW International otherwise.
+          </label>
+        </fieldset>
 
         <!-- Botón de envío independiente -->
         <button type="submit" id="membershipSubmit" style="width: 100%; padding: 15px; background-color: #fff; color: #111; border: none; border-radius: 6px; font-weight: 700; font-size: 1rem; cursor: pointer; margin-top: 30px; transition: background 0.3s;">
@@ -530,13 +672,106 @@ Your prayers and generosity help carry the Gospel across borders, strengthen peo
 <!-- Archivo de JavaScript externo -->
 <script src="script.js"></script>
 
-<!-- Envío del formulario a Web3Forms sin salir de la página -->
+<!-- Mostrar y enviar únicamente los campos relevantes para las opciones seleccionadas -->
+<script>
+  (function () {
+    var form = document.getElementById('membershipForm');
+    if (!form) return;
+
+    var options = Array.prototype.slice.call(form.querySelectorAll('[data-partnership]'));
+    var firstOption = options[0];
+    var sections = Array.prototype.slice.call(form.querySelectorAll('[data-partner-section]'));
+    var currentPledge = form.querySelector('#currentMonthlyPledge');
+    var newPledge = form.querySelector('#newMonthlyPledge');
+
+    function showSection(name, visible) {
+      var section = sections.find(function (item) {
+        return item.getAttribute('data-partner-section') === name;
+      });
+      if (!section) return;
+      section.hidden = !visible;
+      section.disabled = !visible;
+    }
+
+    function updateFields() {
+      var selected = options.filter(function (option) { return option.checked; })
+        .map(function (option) { return option.getAttribute('data-partnership'); });
+      var hasCommitment = selected.some(function (value) {
+        return value === 'prayer' || value === 'weekly' || value === 'monthly';
+      });
+      var organizationSelected = form.querySelector('[data-partner-type="organization"]:checked');
+      var increaseSelected = form.querySelector('[data-increase-pledge="yes"]:checked');
+      var otherAmountSelected = form.querySelector('[data-other-amount-choice]:checked');
+      var hasBothPledgeAmounts = currentPledge.value && newPledge.value;
+
+      firstOption.setCustomValidity(selected.length ? '' : 'Select at least one partnership option.');
+      newPledge.setCustomValidity(
+        hasBothPledgeAmounts && Number(newPledge.value) <= Number(currentPledge.value)
+          ? 'New monthly pledge must be greater than the current amount.'
+          : ''
+      );
+      showSection('personal', selected.length > 0);
+      showSection('weekly', selected.indexOf('weekly') !== -1);
+      showSection('monthly', selected.indexOf('monthly') !== -1);
+      showSection('monthly-standard', selected.indexOf('monthly') !== -1 && !increaseSelected);
+      showSection('monthly-other', selected.indexOf('monthly') !== -1 && !increaseSelected && !!otherAmountSelected);
+      showSection('increase', selected.indexOf('monthly') !== -1 && !!increaseSelected);
+      showSection('one-time', selected.indexOf('one-time') !== -1);
+      showSection('confirmation', hasCommitment);
+      showSection('organization', selected.length > 0 && !!organizationSelected);
+    }
+
+    form.addEventListener('change', updateFields);
+    form.addEventListener('input', updateFields);
+    form.addEventListener('reset', function () {
+      window.setTimeout(updateFields, 0);
+    });
+    updateFields();
+  })();
+</script>
+
+<!-- Video de la misión: botón de play grande (si falla el JS quedan los controles nativos) -->
+<script>
+  (function () {
+    var video = document.getElementById('pmVideo');
+    var frame = document.getElementById('pmVideoFrame');
+    if (!video || !frame) return;
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'pm-video-play';
+    btn.setAttribute('aria-label', 'Play video: The mission, around the globe');
+    btn.innerHTML =
+      '<span class="pm-video-play-icon"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>' +
+      '<span class="pm-video-play-label">Watch the video</span>';
+
+    video.removeAttribute('controls');
+    frame.appendChild(btn);
+
+    btn.addEventListener('click', function () {
+      video.setAttribute('controls', '');
+      btn.hidden = true;
+      var p = video.play();
+      if (p && typeof p.catch === 'function') p.catch(function () {});
+    });
+
+    // Al terminar, vuelve el botón de play para verlo otra vez
+    video.addEventListener('ended', function () {
+      video.removeAttribute('controls');
+      video.currentTime = 0;
+      btn.hidden = false;
+    });
+  })();
+</script>
+
+<!-- Save registrations before forwarding the existing email notification -->
 <script>
   (function () {
     var form = document.getElementById('membershipForm');
     if (!form) return;
     var btn = document.getElementById('membershipSubmit');
     var status = document.getElementById('membershipStatus');
+    var submitting = false;
 
     function show(msg, ok) {
       status.style.display = 'block';
@@ -546,31 +781,57 @@ Your prayers and generosity help carry the Gospel across borders, strengthen peo
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (submitting) return;
+      submitting = true;
       var original = btn.textContent;
       btn.disabled = true;
       btn.textContent = 'Sending...';
       status.style.display = 'none';
 
-      fetch('https://api.web3forms.com/submit', {
+      var payload = new URLSearchParams();
+      new FormData(form).forEach(function (value, key) {
+        if (typeof value === 'string') payload.append(key, value);
+      });
+
+      fetch('/.netlify/functions/partner-submit', {
         method: 'POST',
-        headers: { 'Accept': 'application/json' },
-        body: new FormData(form)
+        headers: { 'Accept': 'application/json', 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+        body: payload.toString()
       })
-        .then(function (res) { return res.json(); })
+        .then(function (res) {
+          return res.text().then(function (text) {
+            var data;
+            try {
+              data = text ? JSON.parse(text) : null;
+            } catch (_) {
+              data = null;
+            }
+            if (!res.ok) {
+              throw new Error(data && data.error || 'The registration service is unavailable (HTTP ' + res.status + '). Your details were not cleared; please try again later.');
+            }
+            if (!data || typeof data !== 'object') {
+              throw new Error('The registration service returned an empty or invalid response. Your submission status is uncertain; please contact WMW directly before submitting again.');
+            }
+            return data;
+          });
+        })
         .then(function (data) {
           if (data.success) {
-            show('Thank you! Your details were sent successfully.', true);
+            show(data.message || (data.emailSent
+              ? 'Thank you! Your details were saved and sent successfully.'
+              : 'Your registration was saved, but the email notification could not be sent. Please contact WMW directly.'), true);
             form.reset();
           } else {
-            show('Something went wrong. Please try again.', false);
+            show(data.error || 'Something went wrong. Please try again.', false);
           }
         })
-        .catch(function () {
-          show('Connection error. Please try again.', false);
+        .catch(function (error) {
+          show(error.message || 'Connection error. Your details were not cleared; please try again.', false);
         })
         .finally(function () {
           btn.disabled = false;
           btn.textContent = original;
+          submitting = false;
         });
     });
   })();
